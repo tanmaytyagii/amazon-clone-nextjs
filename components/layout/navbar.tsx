@@ -116,14 +116,14 @@ export function Navbar() {
           </button>
 
           <div className="group relative hidden lg:block">
-            <Link href={session ? "/dashboard/profile" : "/login"} className="block rounded-sm border border-transparent px-1 py-0.5 hover:border-white">
+            <Link href={session ? "/dashboard/profile" : "/login"} className="block rounded-sm border border-transparent px-1 py-0.5 hover:border-white focus-visible:border-white">
               <span className="text-[11px] text-slate-300">Hello, {session?.user?.name?.split(" ")[0] ?? "sign in"}</span>
               <span className="flex items-center gap-0.5 text-sm font-bold">
                 Account & Lists
                 <ChevronDown className="h-3 w-3" />
               </span>
             </Link>
-            <div className="invisible absolute right-0 top-full w-52 translate-y-1 rounded-md border border-slate-200 bg-white p-2 text-slate-900 opacity-0 shadow-dropdown transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 dark:border-white/10 dark:bg-slate-900 dark:text-white">
+            <div className="invisible absolute right-0 top-full w-52 translate-y-1 rounded-md border border-slate-200 bg-white p-2 text-slate-900 opacity-0 shadow-dropdown transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-focus-within:transition-none dark:border-white/10 dark:bg-slate-900 dark:text-white">
               {session ? (
                 <>
                   <Link className="block rounded px-3 py-2 text-sm hover:bg-amber-50 dark:hover:bg-white/10" href="/dashboard/profile">Your Account</Link>
