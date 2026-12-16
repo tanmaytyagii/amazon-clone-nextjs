@@ -23,9 +23,11 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [products, featured] = await Promise.all([getAllProducts(), getFeaturedProducts()]);
-  const electronics = products
-    .filter((p) => p.category === "Electronics" || p.category === "Mobiles")
-    .slice(0, 5);
+  // Reserve room for both categories so the five-card shelf contains phones and electronics.
+  const electronics = [
+    ...products.filter((p) => p.category === "Electronics").slice(0, 3),
+    ...products.filter((p) => p.category === "Mobiles & Accessories").slice(0, 2)
+  ];
   const home = products
     .filter((p) => p.category === "Home & Kitchen" || p.category === "Appliances")
     .slice(0, 5);
