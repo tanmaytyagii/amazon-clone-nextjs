@@ -242,7 +242,7 @@ export function SearchBar({ className, initialQuery = "", compact = false }: Sea
             >
               <Search className="h-4 w-4 shrink-0 text-slate-400" />
               <span>
-                {term.split(new RegExp(`(${query})`, "gi")).map((part, i) =>
+                {term.split(new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi")).map((part, i) =>
                   part.toLowerCase() === query.toLowerCase() ? (
                     <strong key={i} className="font-bold text-amazon-orange">
                       {part}
