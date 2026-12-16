@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
 import { authOptions } from "@/lib/auth";
+import { calculateCheckoutTotals } from "@/lib/delivery";
 import { getProductById } from "@/lib/products";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/utils";
@@ -43,9 +44,7 @@ export async function POST(request: Request) {
   });
 
   const subtotal = orderItems.reduce((total, item) => total + item.product.price * item.quantity, 0);
-  const shipping = subtotal > 499 ? 0 : 49;
-  const tax = Math.round(subtotal * 0.18);
-  const total = subtotal + shipping + tax;
+  const { discount, shipping, tax, total } = calculateCheckoutTotals(subtotal, payload.couponCode, payload.deliveryMethod);
 
   const order = await prisma.order.create({
     data: {
@@ -53,7 +52,10 @@ export async function POST(request: Request) {
       subtotal,
       shipping,
       tax,
+      discount,
       total,
+      couponCode: discount > 0 ? payload.couponCode?.toUpperCase() : null,
+      deliveryMethod: payload.deliveryMethod,
       shippingFullName: payload.address.fullName,
       shippingPhone: payload.address.phone,
       shippingLine1: payload.address.line1,
@@ -77,17 +79,29 @@ export async function POST(request: Request) {
     mode: "payment",
     payment_method_types: ["card"],
     customer_email: session.user.email ?? undefined,
-    line_items: orderItems.map(({ product, quantity }) => ({
-      quantity,
-      price_data: {
-        currency: "inr",
-        unit_amount: Math.round(product.price * 100),
-        product_data: {
-          name: product.title,
-          images: [product.images[0]]
+    // Stripe sees the same three positive components as the order total. The coupon
+    // is already reflected in the items amount, so no negative line item is needed.
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "inr",
+          unit_amount: Math.round((subtotal - discount) * 100),
+          product_data: {
+            name: discount > 0 ? "Items after coupon" : "Items",
+            description: orderItems.map(({ product, quantity }) => `${product.title} × ${quantity}`).join(", ").slice(0, 500)
+          }
         }
-      }
-    })),
+      },
+      ...(shipping > 0 ? [{
+        quantity: 1,
+        price_data: { currency: "inr", unit_amount: Math.round(shipping * 100), product_data: { name: "Delivery" } }
+      }] : []),
+      ...(tax > 0 ? [{
+        quantity: 1,
+        price_data: { currency: "inr", unit_amount: Math.round(tax * 100), product_data: { name: "Estimated tax" } }
+      }] : [])
+    ],
     success_url: absoluteUrl(`/checkout/success?orderId=${order.id}`),
     cancel_url: absoluteUrl("/cart"),
     metadata: {

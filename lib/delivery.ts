@@ -17,9 +17,9 @@ export function calculateTax(subtotal: number): number {
   return Math.round(subtotal * 0.18);
 }
 
-export function calculateShipping(subtotal: number, isPrime: boolean): number {
-  if (isPrime || subtotal >= 499) return 0;
-  return 40;
+export function calculateShipping(subtotal: number, isPrime: boolean, deliveryMethod: "standard" | "express" = "standard"): number {
+  const standard = isPrime || subtotal >= 499 ? 0 : 40;
+  return standard + (deliveryMethod === "express" ? 99 : 0);
 }
 
 export function applyCoupon(subtotal: number, code: string): { discount: number; message: string } {
@@ -38,4 +38,11 @@ export function applyCoupon(subtotal: number, code: string): { discount: number;
     : Math.min(coupon.amt ?? 0, subtotal);
 
   return { discount, message: "Coupon applied successfully" };
+}
+
+export function calculateCheckoutTotals(subtotal: number, couponCode: string | null | undefined, deliveryMethod: "standard" | "express" = "standard") {
+  const discount = couponCode ? Math.min(subtotal, Math.max(0, applyCoupon(subtotal, couponCode).discount)) : 0;
+  const shipping = calculateShipping(subtotal, true, deliveryMethod);
+  const tax = calculateTax(subtotal - discount);
+  return { discount, shipping, tax, total: subtotal - discount + shipping + tax };
 }

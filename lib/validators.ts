@@ -49,6 +49,8 @@ export const addressSchema = z.object({
 
 export const checkoutSchema = z.object({
   items: z.array(cartItemSchema).min(1),
+  couponCode: z.string().trim().min(1).nullable().optional(),
+  deliveryMethod: z.enum(["standard", "express"]).default("standard"),
   address: z.object({
     fullName: z.string().min(2),
     phone: z.string().min(8),

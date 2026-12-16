@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { useCartStore } from "@/components/providers/cart-store";
 import { useWishlistStore } from "@/components/providers/wishlist-store";
 import { Button } from "@/components/ui/button";
-import { applyCoupon, calculateShipping, calculateTax } from "@/lib/delivery";
+import { applyCoupon, calculateCheckoutTotals } from "@/lib/delivery";
 import { formatPrice } from "@/lib/utils";
 
 export function CartView() {
@@ -27,9 +27,7 @@ export function CartView() {
   const toggleWishlist = useWishlistStore((s) => s.toggle);
   const [couponInput, setCouponInput] = useState("");
 
-  const couponDiscount = couponCode
-    ? Math.min(subtotal, Math.max(0, applyCoupon(subtotal, couponCode).discount))
-    : 0;
+  const { discount: couponDiscount, shipping, tax, total } = calculateCheckoutTotals(subtotal, couponCode, "standard");
 
   useEffect(() => {
     if (couponCode && applyCoupon(subtotal, couponCode).discount === 0) {
@@ -38,9 +36,6 @@ export function CartView() {
     }
   }, [couponCode, subtotal, clearCoupon]);
 
-  const shipping = calculateShipping(subtotal, true);
-  const tax = calculateTax(subtotal - couponDiscount);
-  const total = subtotal - couponDiscount + shipping + tax;
 
   function handleCoupon() {
     const result = applyCoupon(subtotal, couponInput);

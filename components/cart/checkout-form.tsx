@@ -10,7 +10,7 @@ import { toast } from "sonner";
 
 import { useCartStore } from "@/components/providers/cart-store";
 import { Button } from "@/components/ui/button";
-import { applyCoupon, calculateShipping, calculateTax } from "@/lib/delivery";
+import { applyCoupon, calculateCheckoutTotals } from "@/lib/delivery";
 import { formatPrice } from "@/lib/utils";
 import type { CheckoutStep } from "@/types";
 
@@ -30,7 +30,7 @@ export function CheckoutForm() {
   const applyCouponStore = useCartStore((s) => s.applyCoupon);
   const [step, setStep] = useState<CheckoutStep>("address");
   const [loading, setLoading] = useState(false);
-  const [deliveryMethod, setDeliveryMethod] = useState("standard");
+  const [deliveryMethod, setDeliveryMethod] = useState<"standard" | "express">("standard");
   const [paymentMethod, setPaymentMethod] = useState("stripe");
   const [couponInput, setCouponInput] = useState("");
   const [address, setAddress] = useState({
@@ -93,9 +93,7 @@ export function CheckoutForm() {
     });
   }
 
-  const couponDiscount = couponCode
-    ? Math.min(subtotal, Math.max(0, applyCoupon(subtotal, couponCode).discount))
-    : 0;
+  const { discount: couponDiscount, shipping, tax, total } = calculateCheckoutTotals(subtotal, couponCode, deliveryMethod);
 
   useEffect(() => {
     if (couponCode && applyCoupon(subtotal, couponCode).discount === 0) {
@@ -104,9 +102,6 @@ export function CheckoutForm() {
     }
   }, [couponCode, subtotal, clearCoupon]);
 
-  const shipping = calculateShipping(subtotal, true) + (deliveryMethod === "express" ? 99 : 0);
-  const tax = calculateTax(subtotal - couponDiscount);
-  const total = subtotal - couponDiscount + shipping + tax;
 
   const stepIndex = steps.findIndex((s) => s.id === step);
 
@@ -290,7 +285,7 @@ export function CheckoutForm() {
                         type="radio"
                         name="delivery"
                         checked={deliveryMethod === opt.id}
-                        onChange={() => setDeliveryMethod(opt.id)}
+                        onChange={() => setDeliveryMethod(opt.id as "standard" | "express")}
                       />
                       <div>
                         <p className="font-bold">{opt.label}</p>
