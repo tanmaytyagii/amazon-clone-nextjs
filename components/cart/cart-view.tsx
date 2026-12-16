@@ -71,7 +71,9 @@ export function CartView() {
                   <Link href={`/products/${product.slug}`} className="amazon-link line-clamp-2 font-medium">
                     {product.title}
                   </Link>
-                  <p className="mt-1 text-xs text-amazon-green">In stock</p>
+                  <p className={`mt-1 text-xs ${product.stock > 0 ? "text-amazon-green" : "text-amazon-red"}`}>
+                    {product.stock > 0 ? "In stock" : "Out of stock"}
+                  </p>
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <div className="inline-flex h-8 items-center rounded border border-slate-300 dark:border-white/10">
                       <button type="button" onClick={() => updateQuantity(product.id, quantity - 1)} className="px-2.5 hover:bg-slate-50 dark:hover:bg-white/10" aria-label="Decrease">
