@@ -265,12 +265,14 @@ npm run start          # Serve the production build
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run the TypeScript compiler with no emit |
+| `npm test` | Run the Vitest unit tests |
+| `npm run test:watch` | Re-run unit tests while editing |
 | `npm run prisma:generate` | Regenerate the Prisma client |
 | `npm run prisma:studio` | Open Prisma Studio to inspect/edit data visually |
 | `npm run db:push` | Push `prisma/schema.prisma` to the connected database |
 | `npm run db:seed` | Run the seed script (admin, demo customer, catalog, sample order) |
 
-Recommended before opening a pull request: `npm run lint && npm run typecheck && npm run build`.
+Run `npm test` for the pricing and delivery helpers. Recommended before opening a pull request: `npm test && npm run lint && npm run typecheck && npm run build`.
 
 ---
 
