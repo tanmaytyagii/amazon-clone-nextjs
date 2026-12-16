@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Bot, MessageCircle, Send, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -20,6 +20,18 @@ export function AiShoppingAssistant() {
   ]);
   const [suggestions, setSuggestions] = useState<string[]>(["Today's deals", "Track my order", "Best phones"]);
   const endRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open]);
 
   async function send(text?: string) {
     const content = (text ?? input).trim();
@@ -53,6 +65,7 @@ export function AiShoppingAssistant() {
   return (
     <>
       <button
+        ref={launcherRef}
         type="button"
         onClick={() => setOpen(true)}
         className={cn(
@@ -64,9 +77,12 @@ export function AiShoppingAssistant() {
         <MessageCircle className="h-6 w-6" />
       </button>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => launcherRef.current?.focus()}>
         {open && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shopping-assistant-title"
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
@@ -75,14 +91,14 @@ export function AiShoppingAssistant() {
             <div className="flex items-center justify-between bg-amazon-navy px-4 py-3 text-white">
               <div className="flex items-center gap-2">
                 <Bot className="h-5 w-5 text-amazon-gold" />
-                <span className="font-bold">Shopping Assistant</span>
+                <span id="shopping-assistant-title" className="font-bold">Shopping Assistant</span>
               </div>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close chat">
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+            <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions">
               {messages.map((msg, i) => (
                 <div
                   key={i}
@@ -121,6 +137,8 @@ export function AiShoppingAssistant() {
               }}
             >
               <input
+                ref={inputRef}
+                aria-label="Message the shopping assistant"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask anything…"
