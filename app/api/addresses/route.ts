@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
+import { parseBody } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { addressSchema } from "@/lib/validators";
@@ -27,7 +28,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Sign in to save an address." }, { status: 401 });
   }
 
-  const payload = addressSchema.parse(await request.json());
+  const parsed = await parseBody(request, addressSchema);
+  if (!parsed.ok) return parsed.response;
+  const payload = parsed.data;
   const existingCount = await prisma.address.count({ where: { userId: session.user.id } });
   const makeDefault = payload.isDefault || existingCount === 0;
 

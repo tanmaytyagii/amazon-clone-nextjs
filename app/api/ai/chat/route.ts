@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
+import { parseBody } from "@/lib/api";
 import { products } from "@/lib/data";
 
-type ChatMessage = { role: "user" | "assistant"; content: string };
+const chatRequestSchema = z.object({
+  messages: z.array(z.object({
+    role: z.enum(["user", "assistant"]),
+    content: z.string()
+  })).min(1)
+});
 
 const FAQ: Record<string, string> = {
   prime: "Prime members get FREE fast delivery, exclusive deals, and early access to sales on Amazon.in.",
@@ -13,8 +20,9 @@ const FAQ: Record<string, string> = {
 };
 
 export async function POST(request: Request) {
-  const body = (await request.json()) as { messages?: ChatMessage[] };
-  const last = body.messages?.filter((m) => m.role === "user").pop()?.content.toLowerCase() ?? "";
+  const parsed = await parseBody(request, chatRequestSchema);
+  if (!parsed.ok) return parsed.response;
+  const last = parsed.data.messages.filter((m) => m.role === "user").pop()?.content.toLowerCase() ?? "";
 
   if (last.includes("track") || last.includes("order")) {
     return NextResponse.json({

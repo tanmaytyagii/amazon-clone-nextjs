@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
+import { parseBody } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { addressSchema } from "@/lib/validators";
@@ -25,7 +26,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     return NextResponse.json({ message: "Address not found." }, { status: 404 });
   }
 
-  const payload = addressSchema.partial().parse(await request.json());
+  const parsed = await parseBody(request, addressSchema.partial());
+  if (!parsed.ok) return parsed.response;
+  const payload = parsed.data;
 
   if (payload.isDefault) {
     await prisma.address.updateMany({ where: { userId: session.user.id }, data: { isDefault: false } });

@@ -1,8 +1,12 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
+import { parseBody } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+
+const productIdSchema = z.object({ productId: z.string().min(1) });
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -27,7 +31,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Sign in to save wishlist items." }, { status: 401 });
   }
 
-  const { productId } = await request.json();
+  const parsed = await parseBody(request, productIdSchema);
+  if (!parsed.ok) return parsed.response;
+  const { productId } = parsed.data;
   const item = await prisma.wishlistItem.upsert({
     where: {
       userId_productId: {
@@ -53,7 +59,9 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
   }
 
-  const { productId } = await request.json();
+  const parsed = await parseBody(request, productIdSchema);
+  if (!parsed.ok) return parsed.response;
+  const { productId } = parsed.data;
   await prisma.wishlistItem.delete({
     where: {
       userId_productId: {

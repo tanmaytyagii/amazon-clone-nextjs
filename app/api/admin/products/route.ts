@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
+import { parseBody } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { productSchema } from "@/lib/validators";
@@ -33,7 +34,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Admin access required." }, { status: 403 });
   }
 
-  const payload = productSchema.parse(await request.json());
+  const parsed = await parseBody(request, productSchema);
+  if (!parsed.ok) return parsed.response;
+  const payload = parsed.data;
   const product = await prisma.product.create({ data: payload });
 
   return NextResponse.json({ product }, { status: 201 });

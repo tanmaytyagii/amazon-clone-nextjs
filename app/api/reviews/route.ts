@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
+import { parseBody } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { reviewSchema } from "@/lib/validators";
@@ -45,7 +46,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Sign in to write a review." }, { status: 401 });
   }
 
-  const payload = reviewSchema.parse(await request.json());
+  const parsed = await parseBody(request, reviewSchema);
+  if (!parsed.ok) return parsed.response;
+  const payload = parsed.data;
 
   const product = await prisma.product.findUnique({ where: { id: payload.productId }, select: { id: true } });
   if (!product) {

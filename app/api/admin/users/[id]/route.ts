@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { parseBody } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -17,7 +18,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   }
 
   const { id } = await context.params;
-  const payload = roleSchema.parse(await request.json());
+  const parsed = await parseBody(request, roleSchema);
+  if (!parsed.ok) return parsed.response;
+  const payload = parsed.data;
   const user = await prisma.user.update({
     where: { id },
     data: payload,

@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
+import { parseBody } from "@/lib/api";
 import { authOptions } from "@/lib/auth";
 import { getProductById } from "@/lib/products";
 import { prisma } from "@/lib/prisma";
@@ -15,7 +16,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Sign in before checkout." }, { status: 401 });
   }
 
-  const payload = checkoutSchema.parse(await request.json());
+  const parsed = await parseBody(request, checkoutSchema);
+  if (!parsed.ok) return parsed.response;
+  const payload = parsed.data;
   const productIds = payload.items.map((item) => item.productId);
 
   const dbProducts = await prisma.product.findMany({
