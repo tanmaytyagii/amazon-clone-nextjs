@@ -227,6 +227,11 @@ export function SearchBar({ className, initialQuery = "", compact = false }: Sea
           )}
 
           {loading && query && <p className="px-4 py-3 text-sm text-slate-500">Searching…</p>}
+          {!loading && query && queries.length === 0 && products.length === 0 && (
+            <p className="px-4 py-3 text-sm text-slate-500">
+              No suggestions for &quot;{query}&quot;. Press Enter to search all products.
+            </p>
+          )}
 
           {queries.map((term, index) => (
             <button
