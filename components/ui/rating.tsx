@@ -11,9 +11,16 @@ export function Rating({
   count?: number;
   className?: string;
 }) {
+  const displayValue = Number(value).toFixed(1);
+  const label = `${displayValue} out of 5 stars`;
+  const accessibleName =
+    typeof count === "number"
+      ? `${label}, ${count.toLocaleString("en-US")} ${count === 1 ? "rating" : "ratings"}`
+      : label;
+
   return (
-    <div className={cn("flex items-center gap-1 text-sm", className)}>
-      <div className="flex items-center">
+    <div className={cn("flex items-center gap-1 text-sm", className)} role="img" aria-label={accessibleName}>
+      <div className="flex items-center" aria-hidden="true">
         {Array.from({ length: 5 }).map((_, index) => (
           <Star
             key={index}
@@ -25,8 +32,8 @@ export function Rating({
         ))}
       </div>
       <span className="font-semibold text-slate-700 dark:text-slate-200">
-  {Number(value).toFixed(1)}
-</span>
+        {displayValue}
+      </span>
       {typeof count === "number" && <span className="text-amazon-teal">({compactNumber(count)})</span>}
     </div>
   );
