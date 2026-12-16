@@ -3,7 +3,7 @@
 import { Bookmark, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useCartStore } from "@/components/providers/cart-store";
@@ -16,7 +16,8 @@ export function CartView() {
   const items = useCartStore((s) => s.items);
   const savedItems = useCartStore((s) => s.savedItems);
   const subtotal = useCartStore((s) => s.subtotal());
-  const couponDiscount = useCartStore((s) => s.couponDiscount);
+  const couponCode = useCartStore((s) => s.couponCode);
+  const clearCoupon = useCartStore((s) => s.clearCoupon);
   const applyCouponStore = useCartStore((s) => s.applyCoupon);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
@@ -25,6 +26,17 @@ export function CartView() {
   const moveToWishlist = useCartStore((s) => s.moveToWishlist);
   const toggleWishlist = useWishlistStore((s) => s.toggle);
   const [couponInput, setCouponInput] = useState("");
+
+  const couponDiscount = couponCode
+    ? Math.min(subtotal, Math.max(0, applyCoupon(subtotal, couponCode).discount))
+    : 0;
+
+  useEffect(() => {
+    if (couponCode && applyCoupon(subtotal, couponCode).discount === 0) {
+      clearCoupon();
+      toast.error("Your coupon no longer applies to this cart.");
+    }
+  }, [couponCode, subtotal, clearCoupon]);
 
   const shipping = calculateShipping(subtotal, true);
   const tax = calculateTax(subtotal - couponDiscount);

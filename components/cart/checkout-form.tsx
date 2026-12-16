@@ -25,7 +25,8 @@ export function CheckoutForm() {
   const { data: session, status } = useSession();
   const items = useCartStore((s) => s.items);
   const subtotal = useCartStore((s) => s.subtotal());
-  const couponDiscount = useCartStore((s) => s.couponDiscount);
+  const couponCode = useCartStore((s) => s.couponCode);
+  const clearCoupon = useCartStore((s) => s.clearCoupon);
   const applyCouponStore = useCartStore((s) => s.applyCoupon);
   const [step, setStep] = useState<CheckoutStep>("address");
   const [loading, setLoading] = useState(false);
@@ -91,6 +92,17 @@ export function CheckoutForm() {
       pincode: saved.pincode
     });
   }
+
+  const couponDiscount = couponCode
+    ? Math.min(subtotal, Math.max(0, applyCoupon(subtotal, couponCode).discount))
+    : 0;
+
+  useEffect(() => {
+    if (couponCode && applyCoupon(subtotal, couponCode).discount === 0) {
+      clearCoupon();
+      toast.error("Your coupon no longer applies to this cart.");
+    }
+  }, [couponCode, subtotal, clearCoupon]);
 
   const shipping = calculateShipping(subtotal, true) + (deliveryMethod === "express" ? 99 : 0);
   const tax = calculateTax(subtotal - couponDiscount);
