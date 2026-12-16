@@ -66,14 +66,25 @@ export function ProductActions({ product, compact = false }: { product: Product;
           <ShoppingCart className="h-4 w-4" />
           Add to Cart
         </button>
-        <Link
-          href="/checkout"
-          onClick={() => addItem(product, quantity)}
-          className="flex h-10 items-center justify-center gap-2 rounded-full bg-amazon-orange text-sm font-bold text-slate-950 shadow-sm transition hover:bg-[#ed8c00]"
-        >
-          <Zap className="h-4 w-4" />
-          Buy Now
-        </Link>
+        {product.stock <= 0 ? (
+          <button
+            type="button"
+            disabled
+            className="flex h-10 items-center justify-center gap-2 rounded-full bg-amazon-orange text-sm font-bold text-slate-950 opacity-50"
+          >
+            <Zap className="h-4 w-4" />
+            Buy Now
+          </button>
+        ) : (
+          <Link
+            href="/checkout"
+            onClick={() => addItem(product, quantity)}
+            className="flex h-10 items-center justify-center gap-2 rounded-full bg-amazon-orange text-sm font-bold text-slate-950 shadow-sm transition hover:bg-[#ed8c00]"
+          >
+            <Zap className="h-4 w-4" />
+            Buy Now
+          </Link>
+        )}
         <button
           type="button"
           onClick={() => {
