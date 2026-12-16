@@ -12,6 +12,7 @@ import { useCartStore } from "@/components/providers/cart-store";
 import { Button } from "@/components/ui/button";
 import { applyCoupon, calculateShipping, calculateTax } from "@/lib/delivery";
 import { formatPrice } from "@/lib/utils";
+import { checkoutSchema } from "@/lib/validators";
 import type { CheckoutStep } from "@/types";
 
 const steps: { id: CheckoutStep; label: string; icon: typeof MapPin }[] = [
@@ -41,6 +42,7 @@ export function CheckoutForm() {
     state: "",
     pincode: ""
   });
+  const [addressErrors, setAddressErrors] = useState<Record<string, string>>({});
   const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
 
@@ -81,6 +83,7 @@ export function CheckoutForm() {
 
   function selectSavedAddress(saved: Address) {
     setSelectedAddressId(saved.id);
+    setAddressErrors({});
     setAddress({
       fullName: saved.fullName,
       phone: saved.phone,
@@ -90,6 +93,21 @@ export function CheckoutForm() {
       state: saved.state,
       pincode: saved.pincode
     });
+  }
+
+  function continueToDelivery() {
+    const result = checkoutSchema.shape.address.safeParse(address);
+    if (!result.success) {
+      const errors: Record<string, string> = {};
+      for (const issue of result.error.issues) {
+        const field = String(issue.path[0]);
+        errors[field] ??= issue.message;
+      }
+      setAddressErrors(errors);
+      return;
+    }
+    setAddressErrors({});
+    setStep("delivery");
   }
 
   const shipping = calculateShipping(subtotal, true) + (deliveryMethod === "express" ? 99 : 0);
@@ -224,6 +242,7 @@ export function CheckoutForm() {
                       checked={selectedAddressId === null}
                       onChange={() => {
                         setSelectedAddressId(null);
+                        setAddressErrors({});
                         setAddress({ fullName: "", phone: "", line1: "", line2: "", city: "", state: "", pincode: "" });
                       }}
                     />
@@ -247,13 +266,23 @@ export function CheckoutForm() {
                     <input
                       required={key !== "line2"}
                       value={address[key as keyof typeof address]}
-                      onChange={(e) => setAddress((a) => ({ ...a, [key]: e.target.value }))}
+                      onChange={(e) => {
+                        setAddress((a) => ({ ...a, [key]: e.target.value }));
+                        setAddressErrors((errors) => ({ ...errors, [key]: "" }));
+                      }}
+                      aria-invalid={Boolean(addressErrors[key])}
+                      aria-describedby={addressErrors[key] ? `address-${key}-error` : undefined}
                       className="mt-1 h-10 w-full rounded border border-slate-200 px-3 text-sm dark:border-white/10 dark:bg-slate-950"
                     />
+                    {addressErrors[key] && (
+                      <span id={`address-${key}-error`} className="mt-1 block text-xs text-amazon-red" role="alert">
+                        {addressErrors[key]}
+                      </span>
+                    )}
                   </label>
                 ))}
               </div>
-              <Button className="mt-6" onClick={() => setStep("delivery")}>
+              <Button className="mt-6" onClick={continueToDelivery}>
                 Continue
               </Button>
             </div>
