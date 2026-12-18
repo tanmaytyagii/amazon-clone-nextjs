@@ -119,8 +119,9 @@ export const useCartStore = create<CartState>()(
       moveToCart: (productId) => {
         const item = get().savedItems.find((i) => i.product.id === productId);
         if (!item) return;
-        get().addItem(item.product, item.quantity);
+        // addItem already includes any saved quantity for this product.
         set({ savedItems: get().savedItems.filter((i) => i.product.id !== productId) });
+        get().addItem(item.product, item.quantity);
       },
       moveToWishlist: (productId) => {
         set({
