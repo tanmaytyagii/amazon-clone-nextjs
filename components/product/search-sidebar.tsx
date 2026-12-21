@@ -33,7 +33,7 @@ export function SearchSidebar({ params }: { params: SearchParams }) {
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-base font-bold text-slate-950 dark:text-white">Filters</h2>
           {hasFilters && (
-            <Link href="/search" className="flex items-center gap-1 text-xs font-bold text-amazon-teal hover:underline">
+            <Link href={withParams({ category: undefined, rating: undefined })} className="flex items-center gap-1 text-xs font-bold text-amazon-teal hover:underline">
               <X className="h-3 w-3" />
               Clear
             </Link>
