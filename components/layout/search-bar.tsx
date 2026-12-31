@@ -53,6 +53,7 @@ export function SearchBar({ className, initialQuery = "", compact = false }: Sea
     if (!trimmed && category === "All") return;
     if (trimmed) addHistory(trimmed);
     setOpen(false);
+    setActiveIndex(-1);
     const params = new URLSearchParams();
     if (trimmed) params.set("q", trimmed);
     if (category !== "All") params.set("category", category);
@@ -66,6 +67,7 @@ export function SearchBar({ className, initialQuery = "", compact = false }: Sea
       if (item.type === "product") {
         router.push(`/products/${item.value}`);
         setOpen(false);
+        setActiveIndex(-1);
         return;
       }
       navigateToSearch(item.value);
@@ -267,7 +269,10 @@ export function SearchBar({ className, initialQuery = "", compact = false }: Sea
                   "flex items-center gap-3 border-t border-slate-50 px-3 py-2 hover:bg-amber-50 dark:border-white/5 dark:hover:bg-white/10",
                   activeIndex === idx && "bg-amber-50 dark:bg-white/10"
                 )}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  setActiveIndex(-1);
+                }}
               >
                 <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-slate-100">
                   <Image src={product.images[0]} alt="" fill className="object-cover" sizes="40px" />
